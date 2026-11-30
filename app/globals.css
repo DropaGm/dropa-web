@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Dropa design tokens — shared with the Dropa Customer, Dropa Ride, and
+ * Dropa Restaurant Manager apps. Use these tokens (bg-primary, text-muted,
+ * rounded-card, shadow-soft, …) instead of raw hex values in components.
+ */
+@theme {
+  /*
+   * Brand colours — exactly four:
+   *   purple  #6D28D9  primary brand: logo, buttons, links, icons, navigation
+   *   orange  #F97316  food & appetite: dish highlights, offers, promotions
+   *   white   #FFFFFF
+   *   charcoal #18181B text
+   * Every other shade below is derived from these four.
+   */
+  --color-primary: #6d28d9;
+  --color-primary-deep: #5423a0; /* 70% purple + charcoal — hover, footer */
+  --color-primary-light: #9969e4; /* 70% purple + white — gradients */
+  --color-primary-soft: #dfd0f7; /* 22% purple + white — secondary text on purple */
+  --color-lavender: #f6f2fd; /* 6% purple + white — tinted sections */
+  --color-line: #ede5fa; /* 12% purple + white — borders */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-accent: #f97316;
+  --color-accent-dark: #cc6117; /* 80% orange + charcoal — hover on orange */
+  --color-accent-ink: #ac5418; /* 66% orange + charcoal — orange text, AA on white */
+  --color-accent-soft: #feeee3; /* 12% orange + white — food/offer tints */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-ink: #18181b;
+  --color-muted: #626264; /* 68% charcoal + white — secondary text, 6:1 on white */
+  --color-surface: #ffffff;
+
+  /* Typography */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii */
+  --radius-card: 1.5rem;
+  --radius-tile: 1rem;
+
+  /* Shadows (purple-tinted, soft) */
+  --shadow-soft: 0 1px 2px rgb(76 29 149 / 0.04), 0 8px 24px -8px rgb(76 29 149 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(76 29 149 / 0.06), 0 24px 48px -12px rgb(76 29 149 / 0.28);
+  --shadow-device: 0 40px 80px -20px rgb(24 24 27 / 0.55), 0 20px 40px -20px rgb(76 29 149 / 0.5);
+
+  /* Motion */
+  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
