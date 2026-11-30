@@ -1,36 +1,192 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dropa website
 
-## Getting Started
+Marketing website for **Dropa** — The Gambia's food, delivery, and commerce platform. It presents the three Dropa apps (Customer, Ride, Restaurant Manager), has partner pages for restaurants and riders, and collects partner sign-ups and customer enquiries.
 
-First, run the development server:
+- **Pages:** `/` (home), `/restaurants`, `/riders`, `/about`
+- **Stack:** Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Zod, Lucide icons
+- **Rendering:** every page is prerendered as static HTML. The only server code is the sign-up form's server action.
+
+> **Read before changing code:** this project uses Next.js 16, which differs from older versions. Check the bundled docs in `node_modules/next/dist/docs/` before using a Next.js API (see `AGENTS.md`).
+
+---
+
+## Requirements
+
+- **Node.js 20.9 or newer** (we use Node 24). The version is pinned in `.nvmrc` and `package.json` (`engines`), and `.npmrc` sets `engine-strict`, so `npm install` stops with an `EBADENGINE` error on older Node.
+- npm (comes with Node).
+
+If you use [nvm](https://github.com/nvm-sh/nvm):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+nvm install            # installs the version in .nvmrc
+nvm use                # switches to it in this terminal
+nvm alias default 24   # make it the default for new terminals
+node -v                # should print v24.x
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+If `node -v` still shows v18, your shell isn't loading nvm — add nvm's startup lines to `~/.zshrc` (or `~/.bashrc`) and open a new terminal.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Getting started
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+git clone https://github.com/DropaGm/dropa-web.git
+cd dropa-web
+npm install
+cp .env.example .env.local   # optional locally; required settings on the host
+npm run dev
+```
 
-## Learn More
+### Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | In production | Public URL of the site, e.g. `https://dropa.gm` (no trailing slash). Used for SEO tags, the social preview image URL, `robots.txt`, and the sitemap. Read at **build time**, so rebuild after changing it. On Vercel it falls back to the project's production URL; elsewhere it falls back to `http://localhost:3000`. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open http://localhost:3000.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Production build — run this before opening a pull request |
+| `npm run start` | Serve the production build locally (after `npm run build`) |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Type-check |
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/                      Routes
+  page.tsx                Homepage
+  about/ restaurants/ riders/
+  actions.ts              Server action for the sign-up / enquiry form
+  layout.tsx              Root layout, font, metadata
+  globals.css             Design tokens (colours, radii, shadows, animations)
+  not-found.tsx           Branded 404 page
+  icon.svg, apple-icon.tsx, opengraph-image.tsx   Browser icon, iPhone icon, social preview image
+  robots.ts, sitemap.ts   robots.txt and sitemap.xml (built from config/site.ts)
+components/
+  sections/               Page sections (home.tsx, shared.tsx, about.tsx)
+  page-hero.tsx           Purple hero used by every page
+  partner-page.tsx        Template for /restaurants and /riders
+  interest-form.tsx       Sign-up / enquiry form (client component)
+  app-screens.tsx         Coded app screen mockups
+  device-frame.tsx        iPhone / Android frames
+  store-badge.tsx         Google Play / App Store badges
+  site-header.tsx  site-footer.tsx  ui.tsx
+config/                   Content and settings — most edits happen here
+lib/                      format.ts (currency/phone), rate-limit.ts, og-font.ts
+assets/fonts/             Brand font (TTF) used only for the generated images
+```
+
+## Changing content (no design work needed)
+
+Most text and settings live in `config/`, so content changes rarely need component edits.
+
+| File | Controls |
+|---|---|
+| `config/market.ts` | Country, currency (GMD / D), phone format (+220), delivery regions, **contact details** |
+| `config/site.ts` | Tagline, hero text, mission, vision, FAQs, promo banner, company statistics |
+| `config/apps.ts` | The three apps and their **App Store / Google Play URLs** |
+| `config/partners.ts` | Content for `/restaurants` and `/riders` |
+| `config/form.ts` | Form options, "what happens next" steps, button labels, success messages |
+
+Things that switch on automatically once you fill them in:
+
+- **Store badges** show "Coming soon" until a URL is added in `config/apps.ts`; then they become download links.
+- **Contact details** in the footer stay hidden while their value is `null` in `config/market.ts`.
+- **Company statistics** on `/about` stay hidden until real numbers are added to `companyStats` in `config/site.ts`. Never put estimates there.
+- **Promotions:** add a real, approved offer to `promotions` in `config/site.ts` and it replaces the default "Hungry?" banner.
+
+## Design system
+
+Brand colours are defined once in `app/globals.css` and used through Tailwind classes such as `bg-primary`, `text-muted`, `rounded-card`, `shadow-soft`. Don't hard-code hex values in components.
+
+| Token | Use |
+|---|---|
+| `primary` `#6D28D9` | Brand: logo, buttons, links, icons, navigation |
+| `accent` `#F97316` | Food, offers, and promotions only — not main buttons |
+| `ink` `#18181B` | Text, footer |
+| white / `lavender` | Section backgrounds, alternating |
+
+Other shades (`primary-deep`, `primary-soft`, `accent-ink`, `muted`, …) are derived from these and checked for WCAG AA contrast. Use `accent-ink`, not `accent`, for orange text on white.
+
+## The sign-up form
+
+`components/interest-form.tsx` + `app/actions.ts`
+
+- Three options: partner restaurant, rider, customer enquiry. Each shows its own fields; validation (Zod) runs on the server.
+- Works without JavaScript (progressive enhancement). After a validation error the visitor's input is kept.
+- **Spam protection:** a hidden honeypot field (`website`) silently discards bot submissions, and each visitor (by IP) is limited to 5 submissions per 10 minutes (`lib/rate-limit.ts`). The limiter is in memory and per server instance — fine for one server; on serverless or multiple instances, move it to a shared store (e.g. Upstash Redis) or use the host's rate limiting.
+- Only the role and region are logged — never log names or phone numbers.
+- Links can pre-select an option: `/?type=customer#join`, `/?type=rider#join`, `/?type=restaurant#join`.
+
+> ⚠️ **Submissions are not delivered yet.** `registerInterest` in `app/actions.ts` validates them and logs only role and region (see the `TODO`). Connect email, a sheet, or a database **before launch**, or sign-ups are lost.
+
+---
+
+## Deployment
+
+The site needs a host that runs Next.js (the form uses a server action), not plain static hosting.
+
+**Build settings (all hosts):**
+
+| Setting | Value |
+|---|---|
+| Node.js | 20.9+ (24 recommended; hosts read `.nvmrc` / `engines`) |
+| Environment | `NEXT_PUBLIC_SITE_URL=https://your-domain` |
+| Install | `npm install` |
+| Build | `npm run build` |
+| Start (self-hosted) | `npm run start` (port 3000, override with `PORT`) |
+
+### Option A — Vercel (simplest)
+1. Import `DropaGm/dropa-web` in Vercel. It detects Next.js automatically.
+2. Set the Node.js version to 24 in *Project Settings → General* if it isn't picked up.
+3. Add the domain in *Settings → Domains* and create the DNS records Vercel shows.
+
+Note: Vercel's free Hobby plan is for non-commercial use; a business site needs the Pro plan.
+
+### Option B — Cloudflare Workers (lowest cost)
+Uses the [OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare). Before committing to it, confirm the adapter supports this project's Next.js 16 version and `cacheComponents` by doing a test deploy.
+
+### Option C — Your own server (VPS)
+```bash
+# on the server (Node 24 installed via nvm)
+git clone https://github.com/DropaGm/dropa-web.git && cd dropa-web
+npm ci
+npm run build
+PORT=3000 npm run start
+```
+Keep it running with a process manager (e.g. `pm2` or a systemd service) and put a reverse proxy in front for HTTPS — [Caddy](https://caddyserver.com) issues certificates automatically:
+```
+dropa.gm {
+  reverse_proxy localhost:3000
+}
+```
+To update: `git pull && npm ci && npm run build`, then restart the process.
+
+### Domain
+Point the domain's DNS at the host (the host's dashboard lists the records). HTTPS certificates are issued automatically on all three options.
+
+---
+
+## Pre-launch checklist
+
+- [ ] Form submissions are delivered somewhere (email / sheet / database)
+- [ ] `NEXT_PUBLIC_SITE_URL` set on the host to the production domain
+- [ ] Contact details filled in (`config/market.ts`)
+- [ ] Store URLs added once the apps are published (`config/apps.ts`)
+- [ ] `npm run build`, `npm run lint`, and `npx tsc --noEmit` all pass
+- [x] Spam protection on the form (honeypot + rate limiting)
+- [x] Personal data removed from logs
+- [x] Dropa favicon, iPhone icon, and social preview image
+- [x] `robots.txt`, sitemap, and `metadataBase`
+- [x] Branded 404 page
+- [x] Node version pinned
+
+## Contributing
+
+1. Branch from `main` (`feat/…`, `fix/…`).
+2. Run the build, lint, and type-check before pushing.
+3. Open a pull request; describe what changed and add screenshots for visual changes (desktop and mobile).
