@@ -26,6 +26,25 @@ node -v                # should print v24.x
 
 If `node -v` still shows v18, your shell isn't loading nvm — add nvm's startup lines to `~/.zshrc` (or `~/.bashrc`) and open a new terminal.
 
+## Repository access
+
+The repository `DropaGm/dropa-web` is **private**. To clone or push you need:
+
+1. **Membership:** your GitHub account must be a member of the `DropaGm` organisation (or a collaborator on the repo) with **Write** access. Ask an organisation owner to add you.
+2. **A personal access token** — GitHub doesn't accept account passwords for git over HTTPS. In GitHub: *Settings → Developer settings → Personal access tokens*:
+   - **Classic token:** tick the `repo` scope (simplest), or
+   - **Fine-grained token:** resource owner **DropaGm**, repository `dropa-web`, permission **Contents: Read and write** (an org owner may need to approve it).
+   - If the organisation uses SSO, click **Configure SSO → Authorize** next to the token.
+3. When git asks for credentials, use your **GitHub username** and paste the **token** as the password.
+
+Prefer not to store a token in plain text? Install the [GitHub CLI](https://cli.github.com) and run `gh auth login`, then `gh auth setup-git`.
+
+**`remote: Repository not found`** almost always means an access problem, not a missing repo: your account isn't a member, the token lacks the `repo` scope / repo access, or the token isn't SSO-authorised. To clear a bad saved login and be prompted again:
+
+```bash
+git credential reject <<< $'protocol=https\nhost=github.com'
+```
+
 ## Getting started
 
 ```bash
@@ -36,13 +55,15 @@ cp .env.example .env.local   # optional locally; required settings on the host
 npm run dev
 ```
 
+Open http://localhost:3000.
+
 ### Environment variables
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | In production | Public URL of the site, e.g. `https://dropa.gm` (no trailing slash). Used for SEO tags, the social preview image URL, `robots.txt`, and the sitemap. Read at **build time**, so rebuild after changing it. On Vercel it falls back to the project's production URL; elsewhere it falls back to `http://localhost:3000`. |
+| `NEXT_PUBLIC_SITE_URL` | In production | Public URL of the site, e.g. `https://dropa.com` (no trailing slash). Used for SEO tags, the social preview image URL, `robots.txt`, and the sitemap. Read at **build time**, so rebuild after changing it. On Vercel it falls back to the project's production URL; elsewhere it falls back to `http://localhost:3000`. |
 
-Open http://localhost:3000.
+### Commands
 
 | Command | What it does |
 |---|---|
@@ -135,7 +156,7 @@ The site needs a host that runs Next.js (the form uses a server action), not pla
 | Setting | Value |
 |---|---|
 | Node.js | 20.9+ (24 recommended; hosts read `.nvmrc` / `engines`) |
-| Environment | `NEXT_PUBLIC_SITE_URL=https://your-domain` |
+| Environment | `NEXT_PUBLIC_SITE_URL=https://dropa.com` |
 | Install | `npm install` |
 | Build | `npm run build` |
 | Start (self-hosted) | `npm run start` (port 3000, override with `PORT`) |
@@ -160,20 +181,27 @@ PORT=3000 npm run start
 ```
 Keep it running with a process manager (e.g. `pm2` or a systemd service) and put a reverse proxy in front for HTTPS — [Caddy](https://caddyserver.com) issues certificates automatically:
 ```
-dropa.gm {
+dropa.com, www.dropa.com {
   reverse_proxy localhost:3000
 }
 ```
 To update: `git pull && npm ci && npm run build`, then restart the process.
 
 ### Domain
-Point the domain's DNS at the host (the host's dashboard lists the records). HTTPS certificates are issued automatically on all three options.
+
+**Target domain: `dropa.com`.** It is **not owned by Dropa yet** — it is registered (since 2004, via GoDaddy) and parked with a domain investor, so it has to be bought before the site can use it. Check the asking price on GoDaddy / Afternic and buy through their escrow. Until then, launch on an alternative (e.g. `dropa.gm`) and redirect once `dropa.com` is ours.
+
+Once the domain is ours:
+1. Add it (and `www.`) in the host's dashboard and create the DNS records it shows at the registrar.
+2. Set `NEXT_PUBLIC_SITE_URL=https://dropa.com` on the host and **rebuild**.
+3. HTTPS certificates are issued automatically on all three options.
 
 ---
 
 ## Pre-launch checklist
 
 - [ ] Form submissions are delivered somewhere (email / sheet / database)
+- [ ] Production domain secured (`dropa.com` — currently owned by a third party)
 - [ ] `NEXT_PUBLIC_SITE_URL` set on the host to the production domain
 - [ ] Contact details filled in (`config/market.ts`)
 - [ ] Store URLs added once the apps are published (`config/apps.ts`)
@@ -184,9 +212,22 @@ Point the domain's DNS at the host (the host's dashboard lists the records). HTT
 - [x] `robots.txt`, sitemap, and `metadataBase`
 - [x] Branded 404 page
 - [x] Node version pinned
+- [x] Code merged to `main` (PRs #1–#4)
 
 ## Contributing
 
-1. Branch from `main` (`feat/…`, `fix/…`).
-2. Run the build, lint, and type-check before pushing.
-3. Open a pull request; describe what changed and add screenshots for visual changes (desktop and mobile).
+`main` is the production branch and always holds the complete site. Work in short-lived branches off it:
+
+```bash
+git checkout main && git pull
+git checkout -b feat/short-description     # or fix/…, docs/…, chore/…
+# …make changes…
+npm run build && npm run lint && npx tsc --noEmit
+git push -u origin feat/short-description
+```
+
+1. Open a pull request **into `main`**. Describe what changed, and add screenshots for visual changes (desktop and mobile).
+2. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `feat: …`, `fix: …`, `docs: …`, `chore: …`.
+3. After merging, delete the branch on GitHub and locally (`git branch -d <branch>`).
+
+The initial stacked branches (`chore/project-setup` … `docs/readme`) are fully merged into `main` and can be deleted.
