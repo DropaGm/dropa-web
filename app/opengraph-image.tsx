@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { brandFont } from "@/lib/og-font";
+import { brandFonts } from "@/lib/og-font";
 import { siteConfig } from "@/config/site";
 
 // Social preview shown when a Dropa link is shared (WhatsApp, Facebook, X, …).
@@ -7,7 +7,7 @@ export const alt = `${siteConfig.name} — ${siteConfig.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default async function OpenGraphImage() {
+export default function OpenGraphImage() {
   return new ImageResponse(
     (
       <div
@@ -59,6 +59,6 @@ export default async function OpenGraphImage() {
         </div>
       </div>
     ),
-    { ...size, fonts: await brandFont() },
+    { ...size, fonts: brandFonts },
   );
 }

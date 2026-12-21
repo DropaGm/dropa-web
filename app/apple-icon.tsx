@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
-import { brandFont } from "@/lib/og-font";
+import { brandFonts } from "@/lib/og-font";
 
 // Home-screen icon for iPhone/iPad (Apple requires a PNG).
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-export default async function AppleIcon() {
+export default function AppleIcon() {
   return new ImageResponse(
     (
       <div
@@ -26,6 +26,6 @@ export default async function AppleIcon() {
         d
       </div>
     ),
-    { ...size, fonts: await brandFont() },
+    { ...size, fonts: brandFonts },
   );
 }
